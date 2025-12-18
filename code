@@ -1,0 +1,146 @@
+class User_id:
+    def __init__(self, id_number, role, name):
+        self.id_number = id_number
+        self.role = role
+        self.name = name
+
+    def get_dashboard(self):
+        raise NotImplemented("All Dashboards must be Different.")
+
+    def add_resource(self, resource_type, resource):
+        raise PermissionError("you are not allowed to add resource")
+
+    def view_resource(self):
+        return resources
+
+
+class Student(User_id):
+    @classmethod
+    def get_dashboard(self):
+        return f"The Dashboard of Student {self.name}"
+
+
+class Admin(User_id):
+    @classmethod
+    def get_dashboard(self):
+        return f" The Dashboard of Admin {self.name}"
+
+
+class Instructor(User_id):
+    @classmethod
+    def get_dashboard(self):
+        return f" The Dashboard of Instructor {self.name}"
+
+
+student = Student(1, "student", "Raj")
+Instructor = Instructor(2, "Instructor", "Bobbi")
+admin = Admin(3, "admin", "Arthi")
+tuple = (student, Instructor, admin)
+
+for user in tuple:
+    print(user.id_number)
+    print(user.name)
+
+
+# ---------- RESOURCE MODEL ----------
+
+class Resource:
+    def __init__(self, title, difficulty, duration, tags):
+        self.title = title
+        self.difficulty = difficulty
+        self.duration = duration        # int (minutes)
+        self.tags = set(tags)            # no duplicates
+
+    def __repr__(self):
+        return f"{self.title} | {self.difficulty} | {self.duration} mins | {self.tags}"
+
+
+# ---------- RESOURCE STORAGE ----------
+
+resources = {
+    "courses": [],
+    "videos": [],
+    "books": []
+}
+
+
+# ---------- USER BASE CLASS ----------
+
+class User:
+    def __init__(self, user_id, role, name):
+        self.user_id = user_id
+        self.role = role
+        self.name = name
+
+    def get_dashboard(self):
+        raise NotImplementedError("Dashboard must be implemented by subclasses")
+
+    def add_resource(self, resource_type, resource):
+        raise PermissionError("You are not allowed to add resources")
+
+    def view_resources(self):
+        return resources
+
+
+# ---------- STUDENT ----------
+
+class Student(User):
+    def get_dashboard(self):
+        return f"Student Dashboard: {self.name}"
+
+
+# ---------- INSTRUCTOR ----------
+
+class Instructor(User):
+    def get_dashboard(self):
+        return f"Instructor Dashboard: {self.name}"
+
+    def add_resource(self, resource_type, resource):
+        if resource_type not in resources:
+            raise ValueError("Invalid resource type")
+
+        resources[resource_type].append(resource)
+
+
+# ---------- ADMIN ----------
+
+class Admin(User):
+    def get_dashboard(self):
+        return f"Admin Dashboard: {self.name}"
+
+    def add_resource(self, resource_type, resource):
+        if resource_type not in resources:
+            raise ValueError("Invalid resource type")
+
+        resources[resource_type].append(resource)
+
+
+# ---------- TESTING THE SYSTEM ----------
+
+# Create users
+student = Student(1, "student", "Raj")
+instructor = Instructor(2, "instructor", "Bobbi")
+admin = Admin(3, "admin", "Arthi")
+
+# Create resources
+r1 = Resource("Python Basics", "Beginner", 120, ["python", "programming"])
+r2 = Resource("OOP in Python", "Intermediate", 90, ["python", "oop"])
+r3 = Resource("Clean Code", "Advanced", 150, ["design", "best-practices"])
+
+# Add resources
+instructor.add_resource("courses", r1)
+admin.add_resource("videos", r2)
+admin.add_resource("books", r3)
+
+# View dashboards
+print(student.get_dashboard())
+print(instructor.get_dashboard())
+print(admin.get_dashboard())
+
+# View resources
+print("\nALL RESOURCES:")
+for category, items in student.view_resources().items():
+    print(category.upper(), "->", items)
+
+# Uncomment to test permission error
+# student.add_resource("courses", r1)
